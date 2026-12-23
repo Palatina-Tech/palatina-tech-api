@@ -1,0 +1,573 @@
+openapi: 3.1.0
+info:
+  title: Palatina Tech API
+  version: "2"
+  summary: Read and submit product data and media
+  description: |
+    REST API of Palatina Tech, the PIM and DAM software for manufacturers, importers and wholesalers.
+    Read products and media, submit new values, products and images. Submitted data goes
+    into an import review and enters the system after approval.
+  contact:
+    name: Palatina Tech UG (haftungsbeschränkt)
+    url: https://palatina-tech.com
+    email: info@palatina-tech.com
+externalDocs:
+  description: Palatina Tech website (German)
+  url: https://palatina-tech.com
+servers:
+  - url: https://{host}/api/v2
+    variables:
+      host:
+        default: pim.example.com
+        description: Address of your system
+security:
+  - oauth2: []
+  - apiToken: []
+tags:
+  - name: Authentication
+  - name: Reading
+  - name: Importing
+paths:
+  /token:
+    post:
+      tags: [Authentication]
+      operationId: getToken
+      summary: Get an access token
+      description: OAuth 2.0 client credentials grant. The credentials can also be sent with HTTP Basic. The token is valid for 15 minutes.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema: { $ref: '#/components/schemas/TokenRequest' }
+          application/json:
+            schema: { $ref: '#/components/schemas/TokenRequest' }
+      responses:
+        '200':
+          description: Access token
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Token' }
+        '400': { $ref: '#/components/responses/TokenError' }
+        '401': { $ref: '#/components/responses/TokenError' }
+        '403': { $ref: '#/components/responses/TokenError' }
+        '429': { $ref: '#/components/responses/TokenError' }
+  /token/revoke:
+    post:
+      tags: [Authentication]
+      operationId: revokeToken
+      summary: Revoke the token used for this request
+      responses:
+        '200':
+          description: Token revoked
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [revoked]
+                properties:
+                  revoked: { type: boolean }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+  /info:
+    get:
+      tags: [Reading]
+      operationId: getInfo
+      summary: Client, scopes and limits
+      responses:
+        '200':
+          description: Client details
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Info' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+  /attributes:
+    get:
+      tags: [Reading]
+      operationId: listAttributes
+      summary: Attributes the client may read or write
+      responses:
+        '200':
+          description: List of attributes
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [attributes]
+                properties:
+                  attributes:
+                    type: array
+                    items: { $ref: '#/components/schemas/Attribute' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+  /products:
+    get:
+      tags: [Reading]
+      operationId: listProducts
+      summary: Read products
+      description: Requires the scope products:read. Sorted by time of change, without products in the recycle bin.
+      parameters:
+        - name: page
+          in: query
+          schema: { type: integer, minimum: 1, default: 1 }
+        - name: per_page
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 200, default: 100 }
+        - name: updated_since
+          in: query
+          description: Only products changed at or after this time
+          schema: { type: string, format: date-time }
+          example: '2026-12-01T08:00:00+01:00'
+        - name: sku
+          in: query
+          description: Only this product
+          schema: { type: string, maxLength: 191 }
+      responses:
+        '200':
+          description: One page of products
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ProductPage' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/Problem' }
+        '503': { $ref: '#/components/responses/Problem' }
+  /media/{id}:
+    get:
+      tags: [Reading]
+      operationId: downloadMedia
+      summary: Download a file through a signed URL
+      description: Use the complete URL from GET /products. It is valid for 10 minutes and needs no token.
+      security: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer, minimum: 1 }
+        - name: client
+          in: query
+          required: true
+          schema: { type: integer }
+        - name: expires
+          in: query
+          required: true
+          schema: { type: integer }
+        - name: signature
+          in: query
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: The file
+          content:
+            '*/*': {}
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+  /imports:
+    post:
+      tags: [Importing]
+      operationId: createImport
+      summary: Submit values and new products
+      description: Requires the scope products:write, and products:create for new products. The data goes into the import review.
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          description: Your own key for each import, so that the request can be repeated safely
+          schema: { type: string, pattern: '^[A-Za-z0-9_\-:.]{8,80}$' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ImportRequest' }
+            example:
+              reference: Export 4711
+              products:
+                - sku: A-0001
+                  values: { a2: New name, a3: 1.5 }
+                - sku: A-9001
+                  create: true
+                  values: { a2: New product }
+      responses:
+        '200':
+          description: An import with this Idempotency-Key had already been accepted
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Import' }
+        '202':
+          description: Import accepted and waiting for review
+          headers:
+            Location:
+              description: Address of the import
+              schema: { type: string, format: uri }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Import' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '413': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/Problem' }
+        '503': { $ref: '#/components/responses/Problem' }
+    get:
+      tags: [Importing]
+      operationId: listImports
+      summary: Your last 100 imports
+      description: Requires the scope products:write or media:write.
+      responses:
+        '200':
+          description: List of imports
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [imports]
+                properties:
+                  imports:
+                    type: array
+                    items: { $ref: '#/components/schemas/Import' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+  /imports/{id}:
+    get:
+      tags: [Importing]
+      operationId: getImport
+      summary: Status of an import
+      parameters:
+        - $ref: '#/components/parameters/ImportId'
+      responses:
+        '200':
+          description: Status with details for each entry
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ImportDetails' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+  /imports/{id}/media:
+    post:
+      tags: [Importing]
+      operationId: uploadMedia
+      summary: Add an image or PDF to an import
+      description: Requires the scope media:write. Possible while the import has the status pending_review, up to 24 hours after it was created.
+      parameters:
+        - $ref: '#/components/parameters/ImportId'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file, sku]
+              properties:
+                file:
+                  type: string
+                  contentMediaType: application/octet-stream
+                  description: JPG, PNG, WebP, TIFF or PDF
+                sku: { type: string, maxLength: 191 }
+                is_main:
+                  type: boolean
+                  default: false
+                  description: Propose the file as the main image
+      responses:
+        '200':
+          description: The same file has already been uploaded for this product
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [id, already_exists]
+                properties:
+                  id: { type: string }
+                  already_exists: { type: boolean }
+        '201':
+          description: File accepted
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/UploadedMedia' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '413': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/Problem' }
+        '503': { $ref: '#/components/responses/Problem' }
+components:
+  securitySchemes:
+    oauth2:
+      type: oauth2
+      flows:
+        clientCredentials:
+          tokenUrl: https://pim.example.com/api/v2/token
+          scopes:
+            products:read: Read products
+            products:write: Submit values for existing products
+            products:create: Submit new products
+            media:read: Read product media
+            media:write: Submit images and PDFs
+    apiToken:
+      type: apiKey
+      in: header
+      name: X-Api-Token
+      description: The same access token, if an environment does not pass the Authorization header on
+  parameters:
+    ImportId:
+      name: id
+      in: path
+      required: true
+      schema: { type: string, pattern: '^lf_[a-f0-9]{20}$' }
+  responses:
+    Problem:
+      description: Error (RFC 9457)
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    TooManyRequests:
+      description: Too many requests, imports or failed attempts
+      headers:
+        Retry-After:
+          description: Waiting time in seconds
+          schema: { type: integer }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    TokenError:
+      description: Error (RFC 6749)
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/TokenError' }
+  schemas:
+    TokenRequest:
+      type: object
+      properties:
+        grant_type: { type: string, const: client_credentials }
+        client_id: { type: string }
+        client_secret: { type: string, format: password }
+    Token:
+      type: object
+      required: [access_token, token_type, expires_in, scope]
+      properties:
+        access_token: { type: string }
+        token_type: { type: string, const: Bearer }
+        expires_in: { type: integer, examples: [900] }
+        scope: { type: string, description: 'Granted scopes, separated by spaces' }
+    Scope:
+      type: string
+      enum: ['products:read', 'products:write', 'products:create', 'media:read', 'media:write']
+    Info:
+      type: object
+      required: [system, version, client, organization, scopes, expires_at, sku_attribute, limits]
+      properties:
+        system: { type: string }
+        version: { type: string, examples: [v2] }
+        client: { type: string, description: Name of the API client }
+        organization: { type: string }
+        scopes:
+          type: array
+          items: { $ref: '#/components/schemas/Scope' }
+        expires_at: { type: [string, 'null'], format: date-time }
+        sku_attribute: { type: [string, 'null'], description: Key of the attribute that holds the SKU }
+        limits:
+          type: object
+          required: [products_per_import, max_file_mb, requests_per_minute, imports_per_hour, token_lifetime_seconds]
+          properties:
+            products_per_import: { type: integer }
+            max_file_mb: { type: integer }
+            requests_per_minute: { type: integer }
+            imports_per_hour: { type: integer }
+            token_lifetime_seconds: { type: integer }
+    Attribute:
+      type: object
+      required: [key, label, type, unit, required, allowed_values, readable, writable, is_sku]
+      properties:
+        key: { type: string, examples: [a3] }
+        label: { type: string, examples: [Weight] }
+        type:
+          type: string
+          enum: [text, multiline_text, integer, decimal, date, datetime, boolean, email, url]
+        unit: { type: [string, 'null'], examples: [kg] }
+        required: { type: boolean }
+        allowed_values:
+          type: [array, 'null']
+          items: { type: string }
+        readable: { type: boolean }
+        writable: { type: boolean }
+        is_sku: { type: boolean, description: True for the attribute that holds the SKU }
+    Values:
+      type: object
+      description: Attribute key and value. The type depends on the attribute.
+      additionalProperties: { type: [string, number, boolean, 'null'] }
+      examples:
+        - { a2: Sample product, a3: 1.25, a4: true, a5: '2026-12-31' }
+    ProductPage:
+      type: object
+      required: [page, per_page, total, total_pages, products]
+      properties:
+        page: { type: integer }
+        per_page: { type: integer }
+        total: { type: integer }
+        total_pages: { type: integer }
+        products:
+          type: array
+          items: { $ref: '#/components/schemas/Product' }
+    Product:
+      type: object
+      required: [sku, updated_at, values, variant]
+      properties:
+        sku: { type: string }
+        updated_at: { type: [string, 'null'], format: date-time }
+        values: { $ref: '#/components/schemas/Values' }
+        variant: { $ref: '#/components/schemas/Variant' }
+        media:
+          type: array
+          description: Only with the scope media:read
+          items: { $ref: '#/components/schemas/Media' }
+    Variant:
+      type: [object, 'null']
+      description: Variant group of the product, null without a group
+      required: [group, group_id, role, master_sku]
+      properties:
+        group: { type: string, examples: [Running shoe] }
+        group_id: { type: integer }
+        role: { type: string, enum: [master, variant] }
+        master_sku: { type: string, description: SKU of the master product, examples: [NK-40] }
+    Media:
+      type: object
+      required: [id, filename, mime_type, size_bytes, width, height, is_main, url]
+      properties:
+        id: { type: integer }
+        filename: { type: string }
+        mime_type: { type: string, examples: [image/jpeg] }
+        size_bytes: { type: integer }
+        width: { type: [integer, 'null'] }
+        height: { type: [integer, 'null'] }
+        is_main: { type: boolean }
+        url: { type: string, format: uri, description: 'Signed URL, valid for 10 minutes' }
+    ImportRequest:
+      type: object
+      required: [products]
+      properties:
+        reference: { type: string, maxLength: 118, description: Your own reference }
+        products:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            required: [sku]
+            properties:
+              sku: { type: string, maxLength: 191 }
+              values: { $ref: '#/components/schemas/Values' }
+              create:
+                type: boolean
+                default: false
+                description: Create the product if it does not exist yet
+              master_sku:
+                type: string
+                maxLength: 191
+                description: SKU of the master product whose variant group the product should join
+    Import:
+      type: object
+      required: [id, reference, status, created_at, expires_at, counts]
+      properties:
+        id: { type: string, examples: [lf_0123456789abcdef0123] }
+        reference: { type: [string, 'null'] }
+        status:
+          type: string
+          enum: [pending_review, pending_approval, processing, completed, partially_completed, rejected, expired]
+        created_at: { type: [string, 'null'], format: date-time }
+        expires_at: { type: [string, 'null'], format: date-time, description: 'Only while the import is pending, otherwise null' }
+        counts:
+          type: object
+          required: [products, new, changes, unchanged, invalid, media, applied, conflicts, failed]
+          properties:
+            products: { type: integer }
+            new: { type: integer }
+            changes: { type: integer }
+            unchanged: { type: integer }
+            invalid: { type: integer }
+            media: { type: integer }
+            applied: { type: integer }
+            conflicts: { type: integer }
+            failed: { type: integer }
+        already_accepted: { type: boolean, description: Only if the Idempotency-Key was repeated }
+    ImportDetails:
+      allOf:
+        - $ref: '#/components/schemas/Import'
+        - type: object
+          required: [products]
+          properties:
+            products:
+              type: array
+              items:
+                type: object
+                required: [sku, entries]
+                properties:
+                  sku: { type: string }
+                  entries:
+                    type: array
+                    items: { $ref: '#/components/schemas/Entry' }
+    Entry:
+      type: object
+      required: [kind, attribute, check, message, status, result]
+      properties:
+        kind: { type: string, enum: [value, new_product, media, variant, product] }
+        attribute: { type: [string, 'null'] }
+        check: { type: string, enum: [change, new, warning, error] }
+        message: { type: [string, 'null'] }
+        status: { type: string, enum: [pending, applied, rejected, conflict, failed, skipped] }
+        result: { type: [string, 'null'] }
+    UploadedMedia:
+      type: object
+      required: [id, import_id, sku, mime_type, size_bytes, width, height, is_main, message]
+      properties:
+        id: { type: string }
+        import_id: { type: string }
+        sku: { type: string }
+        mime_type: { type: string }
+        size_bytes: { type: integer }
+        width: { type: [integer, 'null'] }
+        height: { type: [integer, 'null'] }
+        is_main: { type: boolean }
+        message: { type: [string, 'null'] }
+    Problem:
+      type: object
+      required: [type, title, status, detail, code]
+      properties:
+        type: { type: string, examples: ['about:blank'] }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        code: { type: string, examples: [PT-EXT-202] }
+        field: { type: string, description: The field that caused the error }
+        reason: { type: string }
+        errors:
+          type: array
+          items:
+            type: object
+            required: [detail]
+            properties:
+              detail: { type: string }
+              pointer: { type: string, description: Position in the request, examples: ['#/products/0/values/a3'] }
+              sku: { type: string }
+        reference: { type: string, description: Quote this if you contact us }
+    TokenError:
+      allOf:
+        - $ref: '#/components/schemas/Problem'
+        - type: object
+          required: [error, error_description]
+          properties:
+            error: { type: string, enum: [invalid_request, invalid_client, unauthorized_client, unsupported_grant_type] }
+            error_description: { type: string }
