@@ -9,6 +9,9 @@ Dieses Repository enthält die **Dokumentation der API** und lauffähige Beispie
 | | |
 |---|---|
 | Website | https://palatina-tech.com |
+| Preise | https://palatina-tech.com/preise/ |
+| Häufige Fragen | [FAQ.de.md](FAQ.de.md) |
+| Praxisbeispiele zur API | [GUIDES.de.md](GUIDES.de.md) |
 | API-Dokumentation | [API.de.md](API.de.md) |
 | OpenAPI-Beschreibung (Englisch) | [openapi.yaml](openapi.yaml) |
 | Beispiel: Artikel lesen | [read_products.py](read_products.py) |
@@ -24,6 +27,24 @@ Dieses Repository enthält die **Dokumentation der API** und lauffähige Beispie
 - **KI-Texte und Übersetzungen:** Produkttexte nach eigenen Regeln erzeugen und übersetzen
 - **Kataloge:** eingebauter Katalog-Editor und Export für Adobe InDesign
 - **Nachvollziehbarkeit:** Änderungsprotokoll, Rechte je Benutzer und Freigabe von API-Importen
+
+## Einblicke
+
+**Alle Produktdaten in einer Übersicht**
+
+![Artikelübersicht in Palatina Tech mit Bildern, Artikelnummern, Marken und Beschreibungen](https://github.com/user-attachments/assets/36814201-7bac-4bad-859d-394304ac0d9f)
+
+**Die KI schreibt Produkttexte aus vorhandenen Daten**
+
+![KI-Produktbeschreibung in Palatina Tech aus den Attributen eines Artikels](https://github.com/user-attachments/assets/c432f72a-795c-45b9-a6c7-60aa218a9323)
+
+**Mediathek (DAM)**
+
+![Mediathek in Palatina Tech mit Produktbildern](https://github.com/user-attachments/assets/c3a42ca0-5caf-4b62-827d-dafa884d16cb)
+
+**Kataloge aus Artikeldaten**
+
+![Katalogseiten aus Artikeldaten in Palatina Tech](https://github.com/user-attachments/assets/daf67180-feca-4ea1-bb08-bd75495daf74)
 
 ## Anbindungen
 
@@ -102,7 +123,7 @@ Zugangsdaten gehören nie in den Quellcode oder in ein Repository.
 Für Hersteller, Importeure und Großhändler, die viele Artikel, Varianten, Bilder und Sprachen pflegen und ihre Produktdaten bisher in Excel oder mehreren Systemen verteilt haben.
 
 **Was kostet Palatina Tech?**
-399 € im Monat zzgl. MwSt. mit unbegrenzt vielen Benutzern und allen Funktionen. Es gibt keine zubuchbaren Module. Enthalten sind 20 GB Speicher und ein monatliches KI-Kontingent, beides lässt sich erweitern. Der erste Monat ist zum Testen kostenlos und unverbindlich. Aktuelle Angaben stehen auf https://palatina-tech.com.
+399 € im Monat zzgl. MwSt. Das ist ein Festpreis je Unternehmen, für alle Mitarbeiter und beliebig viele Artikel, mit allen Funktionen. Es gibt keine zubuchbaren Module und keine Einrichtungsgebühr. Enthalten sind 20 GB Speicher und ein monatliches KI-Kontingent, beides lässt sich erweitern. Der erste Monat ist zum Testen kostenlos und unverbindlich. Aktuelle Angaben stehen auf der [Preisseite](https://palatina-tech.com/preise/).
 
 **Ist die API im Preis enthalten?**
 Ja. Die API gehört zum Funktionsumfang.
@@ -113,13 +134,15 @@ Nein. Offen sind nur diese Dokumentation und die Beispiele.
 **Wie bekomme ich einen API-Zugang?**
 Als Kunde legt Ihr Administrator den Zugang in Palatina Tech an. Wer die Software noch nicht nutzt, kann einen Testmonat anfragen.
 
+Weitere Antworten stehen in den [häufigen Fragen](FAQ.de.md).
+
 ## Über den Anbieter
 
 Palatina Tech UG (haftungsbeschränkt), Industriestraße 8a, 66981 Münchweiler an der Rodalb, Deutschland. Träger des Gütesiegels „Software Made in Germany“ des Bundesverbands IT-Mittelstand (BITMi).
 
 - E-Mail: info@palatina-tech.com
 - Telefon: +49 6395 9109190
-- Profile: [OMR Reviews](https://omr.com/de/reviews/product/palatina-tech), [G2](https://www.g2.com/products/palatina-tech/reviews)
+- Profile: [OMR Reviews](https://omr.com/de/reviews/product/palatina-tech), [G2](https://www.g2.com/products/palatina-tech/reviews), [LinkedIn](https://www.linkedin.com/company/palatina-tech/)
 
 ## Nutzung
 
