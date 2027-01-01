@@ -9,6 +9,9 @@ This repository contains the **API documentation** and working examples. The sof
 | | |
 |---|---|
 | Website (German) | https://palatina-tech.com |
+| Prices (German) | https://palatina-tech.com/preise/ |
+| Frequently asked questions | [FAQ.md](FAQ.md) |
+| Integration guides | [GUIDES.md](GUIDES.md) |
 | Full API reference | [API.md](API.md) |
 | OpenAPI description | [openapi.yaml](openapi.yaml) |
 | Example: read products | [read_products.py](read_products.py) |
@@ -24,6 +27,24 @@ This repository contains the **API documentation** and working examples. The sof
 - **AI texts and translations:** generate product texts by your own rules and translate them
 - **Catalogs:** built-in catalog editor and export for Adobe InDesign
 - **Traceability:** change log, user permissions and approval of API imports
+
+## Screenshots
+
+**All product data in one overview**
+
+![Palatina Tech product overview with images, SKUs, brands and descriptions](https://github.com/user-attachments/assets/9750db5a-6565-413b-b404-fa2f869668aa)
+
+**AI writes product copy from existing data**
+
+![AI-generated product description in Palatina Tech, based on product attributes](https://github.com/user-attachments/assets/6037124d-15cd-40a0-97ed-f2d9bebabcb3)
+
+**Media library (DAM)**
+
+![Palatina Tech media library with product images](https://github.com/user-attachments/assets/649bc17e-cb36-4c57-807e-8056c4fc279e)
+
+**Catalogs from product data**
+
+![Catalog pages created from product data in Palatina Tech](https://github.com/user-attachments/assets/328a5db4-1518-4527-b24d-4ad81327a346)
 
 ## Integrations
 
@@ -100,7 +121,7 @@ Never put credentials in source code or in a repository.
 Manufacturers, importers and wholesalers who maintain many products, variants, images and languages, and whose product data is currently spread across spreadsheets or several systems.
 
 **How much does it cost?**
-€399 per month plus VAT, with unlimited users and all features included. There are no paid add-on modules. 20 GB of storage and a monthly AI allowance are included, both can be extended. The first month is a free trial without obligation. See https://palatina-tech.com for current details.
+€399 per month plus VAT. This is one fixed price per company, for all employees and any number of products, with all features included. There are no paid add-on modules and no setup fee. 20 GB of storage and a monthly AI allowance are included, both can be extended. The first month is a free trial without obligation. See the [price page](https://palatina-tech.com/preise/) for current details.
 
 **Is it open source?**
 No. Only this documentation and the examples are open.
@@ -111,13 +132,15 @@ Yes. The API is part of the software.
 **How do I get API access?**
 Customers have their administrator create a client in Palatina Tech. If you do not use the software yet, you can request a trial month.
 
+More answers are in the [FAQ](FAQ.md).
+
 ## Provider
 
 Palatina Tech UG (haftungsbeschränkt), Industriestraße 8a, 66981 Münchweiler an der Rodalb, Germany. Holder of the "Software Made in Germany" seal of the German association BITMi.
 
 - Email: info@palatina-tech.com
 - Phone: +49 6395 9109190
-- Profiles: [OMR Reviews](https://omr.com/de/reviews/product/palatina-tech), [G2](https://www.g2.com/products/palatina-tech/reviews)
+- Profiles: [OMR Reviews](https://omr.com/de/reviews/product/palatina-tech), [G2](https://www.g2.com/products/palatina-tech/reviews), [LinkedIn](https://www.linkedin.com/company/palatina-tech/)
 
 ## Use
 
